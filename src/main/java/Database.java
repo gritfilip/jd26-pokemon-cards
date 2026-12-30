@@ -24,6 +24,9 @@ public class Database {
         //statement.executeUpdate("INSERT INTO pokemon (name, type, height, weight ) values ('Pikachu', 'electric', 0.4, 6.0) ");
         //statement.executeUpdate("INSERT INTO users (name, email) values ('Robin', 'robin@badgehunter.com')");
         //catchPokemon(connection, "Lugia", "Psychic/Flying", 5.2, 216);
+
+        showPokemons(connection);
+        showUsers(connection);
     }
 
     static void catchPokemon(Connection connection, String name, String type, double height, double weight) throws SQLException{
@@ -34,5 +37,25 @@ public class Database {
                 statement.setDouble(3, height);
                 statement.setDouble(4, weight);
                 statement.executeUpdate();
+    }
+
+    static void showPokemons(Connection connection) throws SQLException {
+        PreparedStatement statement = connection.prepareStatement(
+                "SELECT * FROM pokemon");
+        ResultSet result = statement.executeQuery();
+        while (result.next()) {
+            System.out.println(result.getString("name") + " | " + result.getString("type")
+            + " | " + result.getDouble("height") + " M" + " | " + result.getDouble("weight") + " KG");
+        }
+    }
+
+    static void showUsers(Connection connection) throws SQLException {
+        PreparedStatement statement = connection.prepareStatement(
+                "SELECT * FROM users");
+        ResultSet result = statement.executeQuery();
+        while (result.next()) {
+            System.out.println(result.getString("name") + " | " + result.getString("email")
+            + " | " + result.getDate("created") + " | " + result.getDate("lastLogin"));
+        }
     }
 }
