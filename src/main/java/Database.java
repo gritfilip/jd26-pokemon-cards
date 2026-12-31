@@ -33,6 +33,8 @@ public class Database {
         searchForPokemon(connection, "pi");
         showNewestUser(connection);
         showOldestUsers(connection, 2);
+        showPokemonTypes(connection);
+        showTheLastLoggedInTrainersPokemon(connection);
     }
 
     static void catchPokemon(Connection connection, String name, String type, double height, double weight) throws SQLException {
@@ -116,4 +118,36 @@ public class Database {
                     result.getTimestamp("created"));
         }
     }
+
+    static void showPokemonTypes(Connection connection) throws SQLException {
+        PreparedStatement statement = connection.prepareStatement(
+                "SELECT type, COUNT(*) AS amount, AVG(weight) AS avgWeight" +
+                        " FROM pokemon GROUP BY type ORDER BY COUNT(*) DESC");
+        ResultSet result = statement.executeQuery();
+        while (result.next()) {
+            System.out.println(result.getString("type") + " | " + result.getInt("amount") +
+                    " | " + result.getDouble("avgWeight") + " KG");
+        }
+    }
+
+    public static void showTheLastLoggedInTrainersPokemon(Connection connection) throws SQLException {
+        PreparedStatement statement = connection.prepareStatement(
+                "SELECT * FROM users" +
+                        " ORDER BY lastLogin DESC" +
+                        " LIMIT 1");
+        ResultSet userName = statement.executeQuery();
+        if (userName.next()) {
+            int userID = userName.getInt("userID");
+            PreparedStatement statement2 = connection.prepareStatement(
+                    "SELECT name FROM pokemon" +
+                            " WHERE pokemonID IN (SELECT pokemonID  FROM usersPokemon" +
+                            " WHERE userID = ?)");
+            statement2.setInt(1, userID);
+            ResultSet result2 = statement2.executeQuery();
+            while (result2.next()) {
+                System.out.println(userName.getString("name") + " | " + result2.getString("name"));
+            }
+        }
+    }
+
 }
